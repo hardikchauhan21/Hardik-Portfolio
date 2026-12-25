@@ -4,17 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#111827',
-        soft: '#4b5563',
-        line: '#d9dde3',
-        // The highlighter from the Prior Authorization review page. Only for measured results.
-        mark: '#ffde59',
-        // Picture backgrounds, taken from the portrait.
-        sea: '#2d5663',
-        sunset: '#f0a661',
-        night: '#0d1117',
+        ink: '#1b1626',
+        soft: '#5a5366',
+        line: '#d8d1de',
+        paper: '#fbfafc',
+        // The sunset of the first island. Buttons and measured results.
+        mark: '#ffb27a',
+        night: '#171320',
       },
-      fontFamily: { sans: ['"Hanken Grotesk Variable"', 'system-ui', 'sans-serif'] },
+      fontFamily: {
+        sans: ['"Hanken Grotesk Variable"', 'system-ui', 'sans-serif'],
+        display: ['Anton', 'Impact', '"Arial Narrow"', 'sans-serif'],
+      },
     },
   },
   plugins: [],

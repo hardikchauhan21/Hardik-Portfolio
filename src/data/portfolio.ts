@@ -1,10 +1,16 @@
 // All text and links of the site. Edit here to update it.
 
+export const CATEGORIES = ['LLM agents and RAG', 'Computer vision', 'Language and search'] as const
+export type Category = (typeof CATEGORIES)[number]
+
 export interface Project {
   id: string
   title: string
   /** Main project with a large picture (true) or research project (false). */
   featured: boolean
+  category: Category
+  /** A few words under the title of the project page. */
+  kind: string
   description: string
   /** Put the measured result between ** to highlight it. */
   result: string
@@ -21,13 +27,15 @@ export interface Project {
 
 export interface SmallProject {
   title: string
+  category: Category
+  technologies: string[]
   description: string
   github: string
 }
 
 export const personal = {
   name: 'Hardik Chauhan',
-  headline: 'builds AI systems for healthcare, then tests whether their good scores are real.',
+  headline: 'I build AI, then find out if it really works.',
   intro: 'Final-year Computer Science student (AI & ML) at UPES Dehradun, graduating in 2027.',
   roles: 'Open to AI/ML engineer and software engineer roles.',
   location: 'Dehradun, Ambala or Chandigarh',
@@ -47,6 +55,8 @@ export const projects: Project[] = [
     id: 'prior-auth',
     title: 'Prior Authorization Agent',
     featured: true,
+    category: 'LLM agents and RAG',
+    kind: 'LLM agent that proves every claim',
     description:
       'Before some scans and medicines, an insurer asks for proof that the patient meets its rules. The agent searches the clinical notes for that proof, code checks every quote, and a person decides.',
     problem:
@@ -73,6 +83,8 @@ export const projects: Project[] = [
     id: 'medcite',
     title: 'MedCite',
     featured: true,
+    category: 'LLM agents and RAG',
+    kind: 'Answers with checked sources',
     description:
       'Ask a health question in plain words. MedCite answers from 16,407 sections of NIH and CDC pages and US drug labels, links each sentence to its page, and refuses when no page supports an answer.',
     problem:
@@ -99,6 +111,8 @@ export const projects: Project[] = [
     id: 'neuroscan',
     title: 'NeuroScan AI',
     featured: true,
+    category: 'Computer vision',
+    kind: 'Full-stack scan reader',
     description:
       'A web app that screens brain MRI and breast ultrasound for tumors. My first model scored 98%, but it still said "tumor" when the tumor was painted out. So I retrained it, and tested it on hospitals it had never seen.',
     problem:
@@ -117,8 +131,10 @@ export const projects: Project[] = [
   },
   {
     id: 'fed-derma',
-    title: 'fed-derma',
+    title: 'Fed-Derma',
     featured: false,
+    category: 'Computer vision',
+    kind: 'Training without sharing images',
     description:
       'Six hospital collections train one skin model without sharing images. I found a leak in the usual benchmark, made a clean split and measured the methods again.',
     problem:
@@ -139,6 +155,8 @@ export const projects: Project[] = [
     id: 'fl-dermabench',
     title: 'FL-DermaBench',
     featured: false,
+    category: 'Computer vision',
+    kind: 'Federated learning benchmark',
     description: 'A benchmark of federated against central training on four simulated hospitals. Built in a team of four.',
     problem:
       'Hospitals differ in their patients and in how fast their computers are. We wanted to know how much a shared model loses because of that, compared with training on all images in one place.',
@@ -157,6 +175,8 @@ export const projects: Project[] = [
     id: 'summaries',
     title: 'Clinical Summarization',
     featured: false,
+    category: 'Language and search',
+    kind: 'Three local LLMs, one fair test',
     description:
       'Three small local LLMs wrote hospital course summaries for 500 cases. The usual ranking turned out to be mostly about length.',
     problem:
@@ -177,21 +197,29 @@ export const projects: Project[] = [
 export const moreProjects: SmallProject[] = [
   {
     title: 'FactLens',
+    category: 'Language and search',
+    technologies: ['Python', 'RoBERTa', 'PubMed'],
     description: 'Checks a health claim against studies on PubMed and shows the evidence.',
     github: 'https://github.com/hardikchauhan21/Factlens',
   },
   {
     title: 'AI Image Detector',
-    description: 'Estimates whether a picture is AI-generated, tested on newer generators.',
+    category: 'Computer vision',
+    technologies: ['Python', 'PyTorch'],
+    description: 'Estimates whether a full-size picture is AI-generated. ROC-AUC rose from 0.48, which is guessing, to 0.80 on 1,082 pictures.',
     github: 'https://github.com/hardikchauhan21/deepfake-detector',
   },
   {
     title: 'Fake News Detector',
-    description: 'Finds published fact checks and scores the wording of a headline.',
+    category: 'Language and search',
+    technologies: ['PyTorch', 'ONNX', 'FastAPI', 'scikit-learn'],
+    description: 'Finds the right fact check among 37,264. It came first for 88% of 209 test tweets, against 73% for keyword search.',
     github: 'https://github.com/hardikchauhan21/fake-news-detector',
   },
   {
     title: 'DocQA-RAG',
+    category: 'LLM agents and RAG',
+    technologies: ['FAISS', 'BM25', 'FastAPI', 'Ollama'],
     description: 'Answers questions about your own PDFs, with page citations.',
     github: 'https://github.com/hardikchauhan21/DocQA-RAG',
   },
@@ -207,9 +235,10 @@ export interface Job {
 export const experience: Job[] = [
   {
     role: 'Artificial Intelligence Intern',
-    company: 'IBM',
+    company: 'Pheme Software',
     period: 'June to July 2026',
     points: [
+      'Internship in an IBM program run by Pheme Software.',
       'Built NeuroScan AI from the training data to the web page: PyTorch, FastAPI and React.',
       'Merged two public datasets into 6,780 scans and trained an EfficientNet-B0, which was right on 98.0% of 1,157 test scans.',
       'After the internship, found that this model often ignored the tumor, and retrained it.',

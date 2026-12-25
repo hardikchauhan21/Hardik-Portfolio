@@ -1,168 +1,105 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import { CATEGORIES, moreProjects, projects, type Category, type Project, type SmallProject } from '../data/portfolio'
 import Chart from './Chart'
-import { moreProjects, projects, type Project } from '../data/portfolio'
+import Critters from './Critters'
+import Result from './Result'
 
-/** Shows the part between ** as highlighted text. */
-function Result({ text }: { text: string }) {
-  const [before, marked, after] = text.split('**')
-  return (
-    <p>
-      {before}
-      <mark className="marked">{marked}</mark>
-      {after}
-    </p>
-  )
-}
+type Item = (Project | SmallProject) & { id?: string }
 
-function Details({ project }: { project: Project }) {
-  return (
-    <details className="group mt-6 border-t border-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-semibold [&::-webkit-details-marker]:hidden">
-        How it works and what I learned
-        <span aria-hidden="true" className="text-2xl font-normal leading-none transition-transform group-open:rotate-45">
-          +
-        </span>
-      </summary>
-      <div className="grid gap-x-12 gap-y-8 pb-8 pt-2 text-base md:grid-cols-3">
-        <div>
-          <h4 className="font-bold">Problem</h4>
-          <p className="mt-2 text-soft">{project.problem}</p>
-        </div>
-        <div>
-          <h4 className="font-bold">Approach</h4>
-          <p className="mt-2 text-soft">{project.approach}</p>
-        </div>
-        <div>
-          <h4 className="font-bold">What I learned</h4>
-          <p className="mt-2 text-soft">{project.learned}</p>
-        </div>
-        <div className="md:col-span-3">
-          <h4 className="font-bold">Steps</h4>
-          <p className="mt-2 text-soft">{project.steps.join(' → ')}</p>
-        </div>
-      </div>
-    </details>
-  )
-}
+const ORDER = ['Prior Authorization Agent', 'MedCite', 'Fake News Detector', 'NeuroScan AI', 'AI Image Detector', 'Clinical Summarization', 'Fed-Derma', 'DocQA-RAG', 'FL-DermaBench', 'FactLens']
+const all: Item[] = [...projects, ...moreProjects].sort((a, b) => ORDER.indexOf(a.title) - ORDER.indexOf(b.title))
 
-function CodeLink({ project }: { project: Project }) {
+/** Pictures that come out beside a project when the mouse is on it. */
+function Peek({ project }: { project: Project }) {
+  const card = 'pointer-events-none absolute z-10 hidden rounded-xl bg-white p-3 opacity-0 shadow-[0_18px_40px_-14px_rgba(27,22,38,0.4)] transition duration-300 group-hover:opacity-100 group-focus-within:opacity-100 xl:block'
   return (
-    <a href={project.github} target="_blank" rel="noreferrer" className="link font-semibold">
-      Code<span className="sr-only"> of {project.title}</span> on GitHub
-    </a>
-  )
-}
-
-function MainProject({ project }: { project: Project }) {
-  return (
-    <article className="border-t border-ink pt-8 sm:pt-10">
-      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]">
-        <div>
-          <h3 className="text-3xl sm:text-4xl">{project.title}</h3>
-          <p className="mt-5 text-soft">{project.description}</p>
-          <div className="mt-5">
-            <Result text={project.result} />
-          </div>
-          <p className="mt-5 text-[15px] text-soft">{project.technologies.join(', ')}</p>
-          {project.note && <p className="mt-1 text-[15px] text-soft">{project.note}</p>}
-          <p className="mt-6">
-            <CodeLink project={project} />
-          </p>
-        </div>
-        {project.figure && (
-          <figure>
-            <a
-              href={project.figure.src}
-              target="_blank"
-              rel="noreferrer"
-              className={`block p-3 sm:p-10 ${project.figure.field === 'sea' ? 'bg-sea' : 'bg-sunset'}`}
-            >
-              <img
-                src={project.figure.src}
-                width={project.figure.width}
-                height={project.figure.height}
-                alt={project.figure.alt}
-                loading="lazy"
-                className="h-auto w-full"
-              />
-            </a>
-            <figcaption className="mt-3 text-[15px] text-soft">{project.figure.caption}</figcaption>
-          </figure>
-        )}
-        {project.chart && (
-          <div className="flex items-center self-start bg-night p-5 sm:p-10">
-            <Chart kind={project.chart} />
+    <div aria-hidden="true">
+      <div className={`${card} -left-[15.5rem] top-2 w-56 translate-x-10 rotate-0 group-hover:translate-x-0 group-hover:-rotate-6 group-focus-within:translate-x-0`}>
+        {project.figure ? (
+          <img src={project.figure.src} alt="" width={project.figure.width} height={project.figure.height} loading="lazy" className="rounded-md" />
+        ) : (
+          <div className={project.chart === 'scan' ? 'rounded-md bg-night p-3' : 'p-1'}>
+            <Chart kind={project.chart!} />
           </div>
         )}
       </div>
-      <Details project={project} />
-    </article>
+      <div className={`${card} -right-[14.5rem] top-10 w-52 -translate-x-10 group-hover:translate-x-0 group-hover:rotate-[5deg] group-focus-within:translate-x-0`}>
+        <Result text={project.result} className="text-sm leading-relaxed" />
+      </div>
+    </div>
   )
 }
 
-function ResearchProject({ project }: { project: Project }) {
+function Row({ item }: { item: Item }) {
+  const page = 'steps' in item
   return (
-    <article className="border-t border-line pt-8">
-      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[7fr_5fr] lg:items-center">
-        <div>
-          <h3 className="text-2xl">{project.title}</h3>
-          <p className="mt-3 text-soft">{project.description}</p>
-          <div className="mt-3">
-            <Result text={project.result} />
-          </div>
-          <p className="mt-4">
-            <CodeLink project={project} />
-          </p>
+    <li className="rise group relative border-t border-line">
+      {page && <Peek project={item} />}
+      <a
+        href={page ? `#/${item.id}` : item.github}
+        {...(page ? {} : { target: '_blank', rel: 'noreferrer' })}
+        className="block py-10 sm:py-12"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <h3 className="display text-3xl transition-transform duration-300 group-hover:translate-x-2 sm:text-[2.6rem]">{item.title}</h3>
+          <span className="chip">{item.category}</span>
         </div>
-        {project.chart && (
-          <div className="max-w-lg lg:max-w-none">
-            <Chart kind={project.chart} />
-          </div>
-        )}
-      </div>
-      <Details project={project} />
-    </article>
+        <p className="mt-4 max-w-[44em] text-soft">{item.description}</p>
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {item.technologies.slice(0, 5).map((t) => (
+            <li key={t} className="chip">
+              {t}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 font-semibold underline decoration-mark decoration-2 underline-offset-[5px] sm:hidden">{page ? 'See the project' : 'Code on GitHub'}</p>
+      </a>
+    </li>
   )
 }
 
 export default function Projects() {
+  const [filter, setFilter] = useState<Category | 'All'>('All')
+  const pill = useRef<HTMLDivElement>(null)
+  const [label, setLabel] = useState('')
+
+  const follow = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !pill.current) return
+    pill.current.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`
+    const link = (e.target as Element).closest('a')
+    setLabel(link ? (link.target ? 'Code on GitHub' : 'View') : '')
+  }
+
   return (
-    <>
-      <section id="projects" className="wrap pt-20 sm:pt-28">
-        <h2 className="text-4xl sm:text-5xl">Projects</h2>
-        <div className="mt-10 space-y-16 sm:space-y-20">
-          {projects
-            .filter((p) => p.featured)
-            .map((p) => (
-              <MainProject key={p.id} project={p} />
-            ))}
-        </div>
-      </section>
-
-      <section id="research" className="wrap pt-20 sm:pt-28">
-        <h2 className="text-4xl sm:text-5xl">Research</h2>
-        <div className="mt-10 space-y-8">
-          {projects
-            .filter((p) => !p.featured)
-            .map((p) => (
-              <ResearchProject key={p.id} project={p} />
-            ))}
-        </div>
-      </section>
-
-      <section className="wrap pt-20 sm:pt-28">
-        <h2 className="text-3xl">Smaller projects</h2>
-        <ul className="mt-6 grid gap-x-16 md:grid-cols-2">
-          {moreProjects.map((p) => (
-            <li key={p.title} className="border-t border-line py-5">
-              <a href={p.github} target="_blank" rel="noreferrer" className="link font-semibold">
-                {p.title}
-              </a>
-              <p className="mt-1 text-soft">{p.description}</p>
-            </li>
+    <section id="projects" className="mx-auto max-w-[820px] px-5 pt-24 sm:px-8 sm:pt-32">
+      <div className="relative">
+        <h2 className="display text-center text-6xl sm:text-7xl">Projects</h2>
+        <Critters kinds={['bug']} gap={0} view={19} walk className="absolute -top-6 right-0 h-28 w-28 cursor-pointer sm:-top-10 sm:h-36 sm:w-36 lg:-right-24" />
+      </div>
+      <div role="group" aria-label="Filter projects" className="mt-12 flex flex-wrap gap-2">
+        {(['All', ...CATEGORIES] as const).map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={filter === c}
+            onClick={() => setFilter(c)}
+            className={`rounded-full border px-4 py-1.5 text-[15px] font-medium transition-colors ${filter === c ? 'border-mark bg-mark text-ink' : 'border-line bg-white text-soft hover:border-ink hover:text-ink'}`}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      <ul className="mt-10" onPointerMove={follow} onPointerLeave={() => setLabel('')}>
+        {all
+          .filter((p) => filter === 'All' || p.category === filter)
+          .map((p) => (
+            <Row key={p.title} item={p} />
           ))}
-        </ul>
-        <p className="mt-4 text-[15px] text-soft">I built most of these projects with help from Claude, an AI assistant.</p>
-      </section>
-    </>
+      </ul>
+      <p className="border-t border-line pt-6 text-[15px] text-soft">Every number comes from a saved result in the project’s repository. I built most of these with help from Claude, an AI assistant.</p>
+      <div ref={pill} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50">
+        <span className={`display block rounded-full bg-ink px-4 py-2 text-sm text-white transition duration-200 ${label ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>{label || 'View'}</span>
+      </div>
+    </section>
   )
 }

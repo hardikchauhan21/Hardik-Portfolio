@@ -3,16 +3,16 @@ import type { Project } from '../data/portfolio'
 
 /**
  * Small charts of the main result. The numbers match the README of each repository.
- * Yellow is the finding, grey is what it is compared with.
+ * Orange is the finding, grey is what it is compared with.
  */
 
 type Kind = NonNullable<Project['chart']>
 
-const INK = '#111827'
-const SOFT = '#4b5563'
+const INK = '#1b1626'
+const SOFT = '#5a5366'
 const GREY = '#9aa3af'
 const TRACK = '#eceef1'
-const MARK = '#ffde59'
+const MARK = '#ffb27a'
 
 function Label({
   x,
@@ -92,7 +92,7 @@ function Scan({ label }: { label: string }) {
           strokeWidth={5}
           strokeLinecap="round"
         />
-        <rect x={109} y={112} width={56} height={56} fill="#0d1117" stroke={MARK} strokeWidth={3} strokeDasharray="7 5" />
+        <rect x={109} y={112} width={56} height={56} fill="#171320" stroke={MARK} strokeWidth={3} strokeDasharray="7 5" />
       </svg>
       <svg viewBox="225 4 335 276" className="h-auto w-full">
         <Label light x={225} y={24} bold>
