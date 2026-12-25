@@ -31,4 +31,4 @@ In a project's `result`, text between `**` gets the highlight. Vercel publishes 
 
 The page animations use CSS and the small helpers in `src/motion.ts`. With "reduce motion" on, the page stands still.
 
-There are no 3D model or texture files. The idea of a portfolio with a block terrain that you can regenerate comes from Yash Dagar's portfolio. The code, the world and the animals here are new. Built with help from Claude.
+There are no 3D model or texture files. Built with help from Claude.
