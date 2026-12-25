@@ -1,6 +1,9 @@
 import { projects, type Project } from '../data/portfolio'
 import Chart from './Chart'
+import Grow from './Grow'
+import Letters from './Letters'
 import Result from './Result'
+import { useSeen } from '../motion'
 
 function Picture({ project }: { project: Project }) {
   if (project.figure)
@@ -20,13 +23,16 @@ function Picture({ project }: { project: Project }) {
     <div className="relative mx-auto max-w-[760px]">
       <div aria-hidden="true" className="absolute inset-0 -rotate-2 rounded-2xl bg-mark" />
       <div className={`relative rounded-2xl p-6 shadow-[0_30px_60px_-24px_rgba(27,22,38,0.45)] sm:p-12 ${dark ? 'bg-night' : 'bg-white'}`}>
-        <Chart kind={project.chart!} />
+        <Grow>
+          <Chart kind={project.chart!} />
+        </Grow>
       </div>
     </div>
   )
 }
 
 export default function ProjectPage({ project }: { project: Project }) {
+  const [steps, seen] = useSeen<HTMLOListElement>()
   const next = projects[(projects.indexOf(project) + 1) % projects.length]
   return (
     <article className="pt-28 sm:pt-36">
@@ -34,14 +40,14 @@ export default function ProjectPage({ project }: { project: Project }) {
         <a href="#projects" className="link">
           All projects
         </a>
-        <h1 className="display mt-8 text-center text-[clamp(3rem,10.5vw,8.5rem)]">{project.title}</h1>
+        <h1 className="display mt-8 text-center text-[clamp(3rem,10.5vw,8.5rem)]"><Letters text={project.title} drop /></h1>
         <p className="mt-4 text-center text-xl text-soft sm:text-2xl">{project.kind}</p>
         <div className="mt-14 sm:mt-16">
           <Picture project={project} />
         </div>
 
         <div className="mx-auto mt-20 max-w-[760px]">
-          <Result text={project.result} className="text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-[1.35]" />
+          <Result live text={project.result} className="text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-[1.35]" />
           <p className="mt-6 text-lg text-soft">{project.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a href={project.github} target="_blank" rel="noreferrer" className="btn">
@@ -66,17 +72,19 @@ export default function ProjectPage({ project }: { project: Project }) {
             ] as const
           ).map(([title, text]) => (
             <section key={title} className="rise">
-              <h2 className="display text-3xl">{title}</h2>
+              <h2 className="display text-3xl">
+                <Letters text={title} />
+              </h2>
               <p className="mt-4 text-soft">{text}</p>
             </section>
           ))}
         </div>
 
         <section className="mt-20">
-          <h2 className="display text-3xl">How it runs</h2>
-          <ol className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <h2 className="display text-3xl"><Letters text="How it runs" /></h2>
+          <ol ref={steps} className={`run ${seen ? 'in' : ''} mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6`}>
             {project.steps.map((s, i) => (
-              <li key={s} className="rounded-xl border border-line bg-white p-4">
+              <li key={s} className="rounded-xl border border-line bg-white p-4" style={{ animationDelay: `${i * 0.55}s` }}>
                 <span className="display block text-xl text-[#b4552a]">{i + 1}</span>
                 <span className="mt-2 block font-semibold leading-snug">{s}</span>
               </li>

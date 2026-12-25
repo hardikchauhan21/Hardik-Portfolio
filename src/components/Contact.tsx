@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { personal } from '../data/portfolio'
+import Letters from './Letters'
 
 const SUBJECTS = ['A job or an internship', 'One of your projects', 'Working together', 'Just saying hello']
 
@@ -25,7 +26,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="mx-auto max-w-[640px] px-5 pb-24 pt-28 sm:px-8 sm:pb-32 sm:pt-40">
-      <h2 className="display text-center text-6xl sm:text-7xl">Contact</h2>
+      <h2 className="display text-center text-6xl sm:text-7xl"><Letters text="Contact" /></h2>
       <p className="mt-5 text-center text-lg text-soft">
         Write to{' '}
         <a href={`mailto:${personal.email}`} className="link text-ink">

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { blockColor, makeAtlas } from './atlas'
 import { animate, makeCritter, type Critter, type Kind } from './critters'
 import { buildMeshes } from './mesher'
+import { Sky } from './Sky'
 import { B, BIOMES, HEIGHT, SIZE, at, inside, makeIsland, type Biome, type Island } from './terrain'
 
 export type Tool = 'break' | 'build'
@@ -27,7 +28,7 @@ const WALKERS: Record<Biome, Kind[]> = {
   night: ['cat', 'robot', 'redpanda'],
 }
 
-interface Walker extends Critter { x: number; z: number; fromX: number; fromZ: number; fromY: number; y: number; t: number; wait: number; turn: number }
+interface Walker extends Critter { x: number; z: number; fromX: number; fromZ: number; fromY: number; y: number; t: number; wait: number; turn: number; jump: number }
 
 export interface WorldEvents { onChange: (broken: number, built: number) => void }
 
@@ -50,6 +51,12 @@ export class World {
   private walkers: Walker[] = []
   private uTime = { value: 0 }
   private uWave = { value: 0 }
+  /** Where and when the last block changed: x, z, time. A ring runs over the land from there. */
+  private uHit = { value: new THREE.Vector3(0, 0, -99) }
+  private sky = new Sky()
+  private look = { x: 0, y: 0, toX: 0, toY: 0 }
+  /** How far the page is scrolled past the island, 0 to 1. */
+  scrolled = 0
 
   private island!: Island
   private first!: Uint8Array
@@ -82,7 +89,7 @@ export class World {
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.04
     Object.assign(this.sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 140 })
-    this.scene.add(this.sun, this.hemi, this.clouds)
+    this.scene.add(this.sun, this.hemi, this.clouds, this.sky.group)
     for (let i = 0; i < 6; i++) {
       const l = new THREE.PointLight('#ffb765', 0, 13, 1.6)
       this.lamps.push(l)
@@ -93,14 +100,18 @@ export class World {
     const patch = (wave: boolean) => (s: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
       s.uniforms.uTime = this.uTime
       s.uniforms.uWave = this.uWave
+      s.uniforms.uHit = this.uHit
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec2 rise;uniform float uTime;uniform float uWave;varying float vShown;')
+        .replace('#include <common>', '#include <common>\nattribute vec2 rise;uniform float uTime;uniform float uWave;uniform vec3 uHit;varying float vShown;')
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
           vShown = clamp((uTime - rise.x) / 0.75, 0.0, 1.0);
           float left = pow(1.0 - vShown, 3.0);
           transformed.y += left * rise.y;
+          float age = uWave - uHit.z;
+          float ring = age * 15.0 - distance(position.xz, uHit.xy);
+          transformed.y += exp(-ring * ring * 0.22 - age * 2.4) * 0.7;
           ${wave ? 'transformed.y += (sin(uWave * 1.6 + position.x * 0.8 + position.z * 0.5) * 0.06 - 0.03) * step(0.0, position.y);' : ''}`,
         )
       s.fragmentShader = s.fragmentShader
@@ -140,6 +151,7 @@ export class World {
     canvas.addEventListener('pointerup', this.onUp)
     canvas.addEventListener('pointercancel', this.onCancel)
     canvas.addEventListener('pointerleave', this.onLeave)
+    if (!calm) window.addEventListener('pointermove', this.onLook, { passive: true })
   }
 
   /** Shows a new island. The old one goes down first. */
@@ -170,6 +182,7 @@ export class World {
       this.falling.count = f.count
       for (let i = 0; i < f.count; i++) this.falling.setColorAt(i, new THREE.Color(f.colors[i % f.colors.length]))
       if (this.falling.instanceColor) this.falling.instanceColor.needsUpdate = true
+      this.sky.setBiome(biome)
       this.makeClouds()
       this.makeWalkers()
       this.remesh()
@@ -181,6 +194,7 @@ export class World {
       this.pending = show
       this.uTime.value = Math.min(this.uTime.value, 2.3)
       this.mode = 'out'
+      this.spin = 1.6
     }
     if (this.calm) this.draw(0)
   }
@@ -239,7 +253,7 @@ export class World {
       const c = makeCritter(kind)
       c.group.scale.setScalar(kind === 'yak' ? 0.21 : 0.24)
       this.scene.add(c.group)
-      this.walkers.push({ ...c, x, z, y, fromX: x, fromZ: z, fromY: y, t: 1, wait: Math.random() * 2 + 1, turn: Math.random() * 6 })
+      this.walkers.push({ ...c, x, z, y, fromX: x, fromZ: z, fromY: y, t: 1, wait: Math.random() * 2 + 1, turn: Math.random() * 6, jump: 0 })
     }
   }
 
@@ -273,6 +287,11 @@ export class World {
       const hop = w.y !== w.fromY ? Math.sin(k * Math.PI) * 0.7 : 0
       const half = SIZE / 2 - 0.5
       w.group.position.set(w.fromX + (w.x - w.fromX) * k - half, w.fromY + (w.y - w.fromY) * k + hop, w.fromZ + (w.z - w.fromZ) * k - half)
+      if (w.jump > 0) {
+        w.jump = Math.max(0, w.jump - dt * 1.5)
+        w.group.position.y += Math.sin(w.jump * Math.PI) * 2.4
+        w.group.rotation.y += dt * 9.4
+      }
       let d = (w.turn - w.group.rotation.y) % (Math.PI * 2)
       if (d > Math.PI) d -= Math.PI * 2
       if (d < -Math.PI) d += Math.PI * 2
@@ -285,9 +304,32 @@ export class World {
 
   // Looking around and clicking
 
-  private pick(e: PointerEvent) {
+  /** The camera leans a little to where the mouse is. */
+  private onLook = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    this.look.toX = (e.clientX / window.innerWidth) * 2 - 1
+    this.look.toY = (e.clientY / window.innerHeight) * 2 - 1
+  }
+
+  /** The animal under the mouse, unless land hides it. */
+  private pickWalker(e: PointerEvent) {
+    this.aim(e)
+    const near = this.walkers
+      .map((w) => ({ w, hit: this.ray.intersectObject(w.group, true)[0] }))
+      .filter((h) => h.hit)
+      .sort((a, b) => a.hit.distance - b.hit.distance)[0]
+    if (!near) return null
+    const land = this.ray.intersectObject(this.land, false)[0]
+    return land && land.distance < near.hit.distance ? null : near.w
+  }
+
+  private aim(e: PointerEvent) {
     const r = this.canvas.getBoundingClientRect()
     this.ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera)
+  }
+
+  private pick(e: PointerEvent) {
+    this.aim(e)
     const hit = this.ray.intersectObject(this.land, false)[0]
     if (!hit?.face) return null
     const n = hit.face.normal
@@ -318,8 +360,8 @@ export class World {
       return
     }
     if (e.pointerType !== 'mouse' || this.mode !== 'idle') return
-    const c = this.pick(e)
-    this.canvas.style.cursor = c ? 'pointer' : 'grab'
+    const c = this.pickWalker(e) ? null : this.pick(e)
+    this.canvas.style.cursor = c || this.pickWalker(e) ? 'pointer' : 'grab'
     this.marker.visible = !!c
     if (c) this.marker.position.set(c.x - SIZE / 2 + 0.5, c.y + 0.5, c.z - SIZE / 2 + 0.5)
     if (this.calm) this.draw(0)
@@ -328,6 +370,12 @@ export class World {
     const click = this.down && !this.down.moved
     this.down = undefined
     if (!click || this.mode !== 'idle' || this.fixing) return
+    const animal = this.calm ? null : this.pickWalker(e)
+    if (animal) {
+      if (animal.jump <= 0) animal.jump = 1
+      this.burst(animal.x, animal.y + 1, animal.z, '#ff7f9a', 12)
+      return
+    }
     const c = this.pick(e)
     if (!c) return
     const i = at(c.x, c.y, c.z)
@@ -342,6 +390,7 @@ export class World {
       this.change(i, B.brick)
       this.burst(c.x, c.y, c.z, B.brick, 5)
     }
+    this.uHit.value.set(c.x - SIZE / 2 + 0.5, c.z - SIZE / 2 + 0.5, this.calm ? -99 : this.uWave.value)
     this.remesh()
     this.count()
     this.marker.visible = false
@@ -389,9 +438,9 @@ export class World {
     step()
   }
 
-  private burst(x: number, y: number, z: number, block: number, n: number) {
+  private burst(x: number, y: number, z: number, block: number | string, n: number) {
     if (this.calm) return
-    const color = new THREE.Color(blockColor(this.biome, block))
+    const color = new THREE.Color(typeof block === 'string' ? block : blockColor(this.biome, block))
     for (let k = 0; k < n; k++) {
       const c = this.chipData[this.nextChip]
       c.p.set(x - SIZE / 2 + 0.2 + Math.random() * 0.6, y + 0.2 + Math.random() * 0.6, z - SIZE / 2 + 0.2 + Math.random() * 0.6)
@@ -442,10 +491,17 @@ export class World {
       this.yaw += this.spin * dt + (this.calm ? 0 : 0.045 * dt)
       this.spin *= Math.exp(-dt * 3.2)
     }
-    const d = this.camera.userData.distance ?? 100
-    this.camera.position.set(Math.sin(this.yaw) * Math.cos(this.pitch) * d, 15 + Math.sin(this.pitch) * d, Math.cos(this.yaw) * Math.cos(this.pitch) * d)
+    this.look.x += (this.look.toX - this.look.x) * Math.min(1, dt * 3)
+    this.look.y += (this.look.toY - this.look.y) * Math.min(1, dt * 3)
+    // The camera flies in while an island builds, and rises over it when the page scrolls.
+    const far = Math.pow(1 - Math.min(1, this.uTime.value / 2.9), 3)
+    const d = (this.camera.userData.distance ?? 100) * (1 + far * 0.3 - this.scrolled * 0.12)
+    const yaw = this.yaw - far * 1.1 + this.look.x * 0.09 + this.scrolled * 0.9
+    const pitch = Math.min(1.25, this.pitch + this.look.y * 0.05 + this.scrolled * 0.45)
+    this.camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, 15 + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d)
     this.camera.lookAt(0, 15, 0)
     this.moveWalkers(dt, time)
+    this.sky.update(time, yaw)
 
     const f = FALLING[this.biome]
     for (let i = 0; i < f.count; i++) {
@@ -502,6 +558,7 @@ export class World {
   }
   dispose() {
     this.stop()
+    window.removeEventListener('pointermove', this.onLook)
     this.canvas.removeEventListener('pointerdown', this.onDown)
     this.canvas.removeEventListener('pointermove', this.onMove)
     this.canvas.removeEventListener('pointerup', this.onUp)

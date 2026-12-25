@@ -71,7 +71,7 @@ function Row({
         {value}
       </Label>
       <rect x={x} y={y + 10} width={width} height={16} fill={light ? '#2a323d' : TRACK} />
-      <rect x={x} y={y + 10} width={width * share} height={16} fill={fill} />
+      <rect x={x} y={y + 10} width={width * share} height={16} fill={fill} className="bar" />
     </>
   )
 }
@@ -146,14 +146,14 @@ function Length() {
       <Label x={0} y={70}>
         As written
       </Label>
-      <rect x={zero} y={56} width={5.8 * unit} height={20} fill={GREY} />
+      <rect x={zero} y={56} width={5.8 * unit} height={20} fill={GREY} className="bar" />
       <Label x={zero + 5.8 * unit + 10} y={71} bold>
         +5.8
       </Label>
       <Label x={0} y={122}>
         Same length
       </Label>
-      <rect x={zero - 1.1 * unit} y={108} width={1.1 * unit} height={20} fill={MARK} />
+      <rect x={zero - 1.1 * unit} y={108} width={1.1 * unit} height={20} fill={MARK} className="bar bar-left" />
       <Label x={zero - 1.1 * unit - 10} y={123} bold end>
         −1.1
       </Label>

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { personal } from '../data/portfolio'
+import { calm, useScroll } from '../motion'
 import type { Tool, World } from '../world/World'
 import type { Biome } from '../world/terrain'
+import Letters from './Letters'
 
 const SKY: Record<Biome, { from: string; to: string; dark?: boolean; name: string }> = {
   sunset: { from: '#ffc79c', to: '#fbe9e4', name: 'Autumn sunset' },
@@ -9,8 +11,6 @@ const SKY: Record<Biome, { from: string; to: string; dark?: boolean; name: strin
   snow: { from: '#b9cdea', to: '#eef3fa', name: 'Snowy hills' },
   night: { from: '#1c1a3d', to: '#4a3f7a', dark: true, name: 'Night lamps' },
 }
-
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -51,6 +51,16 @@ export default function Hero() {
     }
   }, [])
 
+  // The text leaves faster than the island, and the camera rises over it.
+  const words = useRef<HTMLDivElement>(null)
+  useScroll(() => {
+    if (calm() || !words.current) return
+    const p = Math.min(1, window.scrollY / window.innerHeight)
+    if (world.current) world.current.scrolled = p
+    words.current.style.transform = `translateY(${(p * -90).toFixed(1)}px)`
+    words.current.style.opacity = String(Math.max(0, 1 - p * 1.5))
+  })
+
   const regenerate = async () => {
     const { nextBiome } = await import('../world/World')
     const next = nextBiome(biome)
@@ -82,19 +92,19 @@ export default function Hero() {
       <canvas
         ref={canvas}
         role="img"
-        aria-label={`A floating island made of blocks: ${sky.name}. Animals walk on it, and you can break or place blocks with the mouse.`}
+        aria-label={`A floating island made of blocks: ${sky.name}. Animals walk on it and jump when you click them. You can break or place blocks with the mouse.`}
         className={`absolute inset-0 h-full w-full cursor-grab touch-pan-y transition-opacity duration-500 ${state === 'ready' ? 'opacity-100' : 'opacity-0'}`}
       />
 
-      <div className="wrap pointer-events-none relative flex h-full flex-col pt-28 sm:pt-32 lg:justify-center lg:pt-0">
+      <div ref={words} className="wrap pointer-events-none relative flex h-full flex-col pt-28 sm:pt-32 lg:justify-center lg:pt-0">
         <h1 className="display text-[clamp(3.6rem,15vw,5.5rem)] lg:text-[clamp(5.5rem,8.6vw,8rem)]">
-          Hi, I’m
+          <Letters text="Hi, I’m" drop />
           <br />
-          Hardik
-          <span aria-hidden="true" className="ml-2 inline-block h-[0.17em] w-[0.17em] bg-[#f2703d]" />
+          <Letters text="Hardik" drop />
+          <span aria-hidden="true" className="dot ml-2 inline-block h-[0.17em] w-[0.17em] bg-[#f2703d]" />
         </h1>
-        <p className="mt-4 max-w-[13em] text-xl font-medium leading-snug sm:text-2xl lg:mt-6">{personal.headline}</p>
-        <div className="pointer-events-auto mt-6 flex w-fit flex-wrap items-center gap-x-6 gap-y-3 lg:mt-8">
+        <p className="come mt-4 max-w-[13em] text-xl font-medium leading-snug sm:text-2xl lg:mt-6">{personal.headline}</p>
+        <div className="come come-2 pointer-events-auto mt-6 flex w-fit flex-wrap items-center gap-x-6 gap-y-3 lg:mt-8">
           <a href="#contact" className={`btn ${sky.dark ? '' : '!bg-ink !text-white'}`}>
             Let’s talk
           </a>

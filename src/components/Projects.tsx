@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { CATEGORIES, projects, type Category, type Project } from '../data/portfolio'
 import Chart from './Chart'
 import Critters from './Critters'
+import Letters from './Letters'
 import Result from './Result'
 
 const ORDER = ['Prior Authorization Agent', 'MedCite', 'NeuroScan AI', 'Clinical Summarization', 'Fed-Derma', 'FL-DermaBench']
@@ -11,7 +12,7 @@ const all = [...projects].sort((a, b) => ORDER.indexOf(a.title) - ORDER.indexOf(
 function Peek({ project }: { project: Project }) {
   const card = 'pointer-events-none absolute z-10 hidden rounded-xl bg-white p-3 opacity-0 shadow-[0_18px_40px_-14px_rgba(27,22,38,0.4)] transition duration-300 group-hover:opacity-100 group-focus-within:opacity-100 xl:block'
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" className="peek">
       <div className={`${card} -left-[15.5rem] top-2 w-56 translate-x-10 rotate-0 group-hover:translate-x-0 group-hover:-rotate-6 group-focus-within:translate-x-0`}>
         {project.figure ? (
           <img src={project.figure.src} alt="" width={project.figure.width} height={project.figure.height} loading="lazy" className="rounded-md" />
@@ -56,8 +57,11 @@ export default function Projects() {
   const pill = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState(false)
 
-  const follow = (e: PointerEvent) => {
+  const follow = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !pill.current) return
+    // The pictures beside a project lean with the mouse.
+    e.currentTarget.style.setProperty('--x', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3))
+    e.currentTarget.style.setProperty('--y', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3))
     pill.current.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`
     setOver(!!(e.target as Element).closest('a'))
   }
@@ -65,8 +69,8 @@ export default function Projects() {
   return (
     <section id="projects" className="mx-auto max-w-[820px] px-5 pt-24 sm:px-8 sm:pt-32">
       <div className="relative">
-        <h2 className="display text-center text-6xl sm:text-7xl">Projects</h2>
-        <Critters kinds={['bug']} gap={0} view={19} walk className="absolute -top-6 right-0 h-28 w-28 cursor-pointer sm:-top-10 sm:h-36 sm:w-36 lg:-right-24" />
+        <h2 className="display text-center text-6xl sm:text-7xl"><Letters text="Projects" /></h2>
+        <Critters kinds={['bug']} gap={0} view={19} walk className="absolute -right-2 -top-14 h-24 w-24 cursor-pointer sm:-top-10 sm:h-36 sm:w-36 lg:-right-24" />
       </div>
       <div role="group" aria-label="Filter projects" className="mt-12 flex flex-wrap gap-2">
         {(['All', ...CATEGORIES] as const).map((c) => (

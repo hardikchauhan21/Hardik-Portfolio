@@ -26,6 +26,9 @@ In a project's `result`, text between `**` gets the highlight. Vercel publishes 
 | `mesher.ts` | Turns the blocks into one mesh, keeps only the visible faces and darkens the corners |
 | `atlas.ts` | Draws the block textures of the four worlds, 8 x 8 pixels each |
 | `critters.ts` | The animals, made of boxes |
+| `Sky.ts` | Birds and a balloon by day, stars and shooting stars at night |
 | `World.ts` | Light, camera, animals that walk, and breaking, building and fixing blocks |
 
-There are no 3D model or texture files. The idea of a portfolio with a block terrain that you can regenerate comes from Yash Dagar's portfolio. The code, the world and the animals here are new.
+The page animations use CSS and the small helpers in `src/motion.ts`. With "reduce motion" on, the page stands still.
+
+There are no 3D model or texture files. The idea of a portfolio with a block terrain that you can regenerate comes from Yash Dagar's portfolio. The code, the world and the animals here are new. Built with help from Claude.
