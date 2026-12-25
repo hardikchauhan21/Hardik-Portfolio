@@ -1,6 +1,6 @@
 // All text and links of the site. Edit here to update it.
 
-export const CATEGORIES = ['LLM agents and RAG', 'Computer vision', 'Language and search'] as const
+export const CATEGORIES = ['Language models', 'Computer vision'] as const
 export type Category = (typeof CATEGORIES)[number]
 
 export interface Project {
@@ -25,14 +25,6 @@ export interface Project {
   note?: string
 }
 
-export interface SmallProject {
-  title: string
-  category: Category
-  technologies: string[]
-  description: string
-  github: string
-}
-
 export const personal = {
   name: 'Hardik Chauhan',
   headline: 'I build AI, then find out if it really works.',
@@ -55,7 +47,7 @@ export const projects: Project[] = [
     id: 'prior-auth',
     title: 'Prior Authorization Agent',
     featured: true,
-    category: 'LLM agents and RAG',
+    category: 'Language models',
     kind: 'LLM agent that proves every claim',
     description:
       'Before some scans and medicines, an insurer asks for proof that the patient meets its rules. The agent searches the clinical notes for that proof, code checks every quote, and a person decides.',
@@ -83,7 +75,7 @@ export const projects: Project[] = [
     id: 'medcite',
     title: 'MedCite',
     featured: true,
-    category: 'LLM agents and RAG',
+    category: 'Language models',
     kind: 'Answers with checked sources',
     description:
       'Ask a health question in plain words. MedCite answers from 16,407 sections of NIH and CDC pages and US drug labels, links each sentence to its page, and refuses when no page supports an answer.',
@@ -175,7 +167,7 @@ export const projects: Project[] = [
     id: 'summaries',
     title: 'Clinical Summarization',
     featured: false,
-    category: 'Language and search',
+    category: 'Language models',
     kind: 'Three local LLMs, one fair test',
     description:
       'Three small local LLMs wrote hospital course summaries for 500 cases. The usual ranking turned out to be mostly about length.',
@@ -191,16 +183,6 @@ export const projects: Project[] = [
     github: 'https://github.com/hardikchauhan21/bhc-summarization',
     chart: 'length',
     note: 'Sentence support was measured by an automatic check, not by doctors.',
-  },
-]
-
-export const moreProjects: SmallProject[] = [
-  {
-    title: 'Fake News Detector',
-    category: 'Language and search',
-    technologies: ['PyTorch', 'ONNX', 'FastAPI', 'scikit-learn'],
-    description: 'Finds the right fact check among 37,264. It came first for 88% of 209 test tweets, against 73% for keyword search.',
-    github: 'https://github.com/hardikchauhan21/fake-news-detector',
   },
 ]
 

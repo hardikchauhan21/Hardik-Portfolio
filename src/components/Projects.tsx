@@ -1,13 +1,11 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { CATEGORIES, moreProjects, projects, type Category, type Project, type SmallProject } from '../data/portfolio'
+import { CATEGORIES, projects, type Category, type Project } from '../data/portfolio'
 import Chart from './Chart'
 import Critters from './Critters'
 import Result from './Result'
 
-type Item = (Project | SmallProject) & { id?: string }
-
-const ORDER = ['Prior Authorization Agent', 'MedCite', 'Fake News Detector', 'NeuroScan AI', 'Clinical Summarization', 'Fed-Derma', 'FL-DermaBench']
-const all: Item[] = [...projects, ...moreProjects].sort((a, b) => ORDER.indexOf(a.title) - ORDER.indexOf(b.title))
+const ORDER = ['Prior Authorization Agent', 'MedCite', 'NeuroScan AI', 'Clinical Summarization', 'Fed-Derma', 'FL-DermaBench']
+const all = [...projects].sort((a, b) => ORDER.indexOf(a.title) - ORDER.indexOf(b.title))
 
 /** Pictures that come out beside a project when the mouse is on it. */
 function Peek({ project }: { project: Project }) {
@@ -30,29 +28,24 @@ function Peek({ project }: { project: Project }) {
   )
 }
 
-function Row({ item }: { item: Item }) {
-  const page = 'steps' in item
+function Row({ project }: { project: Project }) {
   return (
     <li className="rise group relative border-t border-line">
-      {page && <Peek project={item} />}
-      <a
-        href={page ? `#/${item.id}` : item.github}
-        {...(page ? {} : { target: '_blank', rel: 'noreferrer' })}
-        className="block py-10 sm:py-12"
-      >
+      <Peek project={project} />
+      <a href={`#/${project.id}`} className="block py-10 sm:py-12">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <h3 className="display text-3xl transition-transform duration-300 group-hover:translate-x-2 sm:text-[2.6rem]">{item.title}</h3>
-          <span className="chip">{item.category}</span>
+          <h3 className="display text-3xl transition-transform duration-300 group-hover:translate-x-2 sm:text-[2.6rem]">{project.title}</h3>
+          <span className="chip">{project.category}</span>
         </div>
-        <p className="mt-4 max-w-[44em] text-soft">{item.description}</p>
+        <p className="mt-4 max-w-[44em] text-soft">{project.description}</p>
         <ul className="mt-5 flex flex-wrap gap-2">
-          {item.technologies.slice(0, 5).map((t) => (
+          {project.technologies.slice(0, 5).map((t) => (
             <li key={t} className="chip">
               {t}
             </li>
           ))}
         </ul>
-        <p className="mt-5 font-semibold underline decoration-mark decoration-2 underline-offset-[5px] sm:hidden">{page ? 'See the project' : 'Code on GitHub'}</p>
+        <p className="mt-5 font-semibold underline decoration-mark decoration-2 underline-offset-[5px] sm:hidden">See the project</p>
       </a>
     </li>
   )
@@ -61,13 +54,12 @@ function Row({ item }: { item: Item }) {
 export default function Projects() {
   const [filter, setFilter] = useState<Category | 'All'>('All')
   const pill = useRef<HTMLDivElement>(null)
-  const [label, setLabel] = useState('')
+  const [over, setOver] = useState(false)
 
   const follow = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || !pill.current) return
     pill.current.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`
-    const link = (e.target as Element).closest('a')
-    setLabel(link ? (link.target ? 'Code on GitHub' : 'View') : '')
+    setOver(!!(e.target as Element).closest('a'))
   }
 
   return (
@@ -89,16 +81,16 @@ export default function Projects() {
           </button>
         ))}
       </div>
-      <ul className="mt-10" onPointerMove={follow} onPointerLeave={() => setLabel('')}>
+      <ul className="mt-10" onPointerMove={follow} onPointerLeave={() => setOver(false)}>
         {all
           .filter((p) => filter === 'All' || p.category === filter)
           .map((p) => (
-            <Row key={p.title} item={p} />
+            <Row key={p.id} project={p} />
           ))}
       </ul>
       <p className="border-t border-line pt-6 text-[15px] text-soft">Every number comes from a saved result in the project’s repository. I built most of these with help from Claude, an AI assistant.</p>
       <div ref={pill} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50">
-        <span className={`display block rounded-full bg-ink px-4 py-2 text-sm text-white transition duration-200 ${label ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>{label || 'View'}</span>
+        <span className={`display block rounded-full bg-ink px-4 py-2 text-sm text-white transition duration-200 ${over ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>View</span>
       </div>
     </section>
   )
