@@ -196,32 +196,11 @@ export const projects: Project[] = [
 
 export const moreProjects: SmallProject[] = [
   {
-    title: 'FactLens',
-    category: 'Language and search',
-    technologies: ['Python', 'RoBERTa', 'PubMed'],
-    description: 'Checks a health claim against studies on PubMed and shows the evidence.',
-    github: 'https://github.com/hardikchauhan21/Factlens',
-  },
-  {
-    title: 'AI Image Detector',
-    category: 'Computer vision',
-    technologies: ['Python', 'PyTorch'],
-    description: 'Estimates whether a full-size picture is AI-generated. ROC-AUC rose from 0.48, which is guessing, to 0.80 on 1,082 pictures.',
-    github: 'https://github.com/hardikchauhan21/deepfake-detector',
-  },
-  {
     title: 'Fake News Detector',
     category: 'Language and search',
     technologies: ['PyTorch', 'ONNX', 'FastAPI', 'scikit-learn'],
     description: 'Finds the right fact check among 37,264. It came first for 88% of 209 test tweets, against 73% for keyword search.',
     github: 'https://github.com/hardikchauhan21/fake-news-detector',
-  },
-  {
-    title: 'DocQA-RAG',
-    category: 'LLM agents and RAG',
-    technologies: ['FAISS', 'BM25', 'FastAPI', 'Ollama'],
-    description: 'Answers questions about your own PDFs, with page citations.',
-    github: 'https://github.com/hardikchauhan21/DocQA-RAG',
   },
 ]
 

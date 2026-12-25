@@ -6,7 +6,7 @@ import Result from './Result'
 
 type Item = (Project | SmallProject) & { id?: string }
 
-const ORDER = ['Prior Authorization Agent', 'MedCite', 'Fake News Detector', 'NeuroScan AI', 'AI Image Detector', 'Clinical Summarization', 'Fed-Derma', 'DocQA-RAG', 'FL-DermaBench', 'FactLens']
+const ORDER = ['Prior Authorization Agent', 'MedCite', 'Fake News Detector', 'NeuroScan AI', 'Clinical Summarization', 'Fed-Derma', 'FL-DermaBench']
 const all: Item[] = [...projects, ...moreProjects].sort((a, b) => ORDER.indexOf(a.title) - ORDER.indexOf(b.title))
 
 /** Pictures that come out beside a project when the mouse is on it. */
