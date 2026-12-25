@@ -88,7 +88,6 @@ export default function Projects() {
             <Row key={p.id} project={p} />
           ))}
       </ul>
-      <p className="border-t border-line pt-6 text-[15px] text-soft">Every number comes from a saved result in the project’s repository. I built most of these with help from Claude, an AI assistant.</p>
       <div ref={pill} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50">
         <span className={`display block rounded-full bg-ink px-4 py-2 text-sm text-white transition duration-200 ${over ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>View</span>
       </div>
