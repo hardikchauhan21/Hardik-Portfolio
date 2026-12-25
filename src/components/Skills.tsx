@@ -1,6 +1,6 @@
 import Section from './Section'
 import Reveal from './Reveal'
-import { skillCategories } from '../data/portfolio'
+import { coreStack, skillCategories } from '../data/portfolio'
 
 export default function Skills() {
   return (
@@ -8,7 +8,7 @@ export default function Skills() {
       id="skills"
       label="Capabilities"
       heading="Technical Arsenal"
-      subheading="Technologies and areas I have worked with, studied, or explored — from model development to deployment."
+      subheading="What I used to build and test the projects above."
     >
       {/* Primary AI/ML Stack Featured Callout for Hiring Managers */}
       <Reveal>
@@ -23,19 +23,7 @@ export default function Skills() {
             <span className="text-xs text-zinc-400 font-mono">Primary Engineering Toolkit</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {[
-              'Python (Primary)',
-              'PyTorch',
-              'TensorFlow',
-              'Scikit-learn',
-              'Computer Vision',
-              'Deep Learning',
-              'Grad-CAM',
-              'LLMs & RAG',
-              'FastAPI',
-              'React',
-              'Docker',
-            ].map((coreTech) => (
+            {coreStack.map((coreTech) => (
               <span
                 key={coreTech}
                 className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 font-mono text-xs font-semibold text-accent shadow-sm"
@@ -78,8 +66,7 @@ export default function Skills() {
                       skill === 'PyTorch' ||
                       skill === 'Deep Learning' ||
                       skill === 'Computer Vision' ||
-                      skill === 'Generative AI' ||
-                      skill === 'LLMs' ||
+                      skill === 'LLM Agents' ||
                       skill === 'RAG' ||
                       skill === 'FastAPI'
 
@@ -104,7 +91,7 @@ export default function Skills() {
       </div>
       <Reveal delay={200}>
         <p className="mt-8 text-xs text-zinc-500 font-mono">
-          Technologies are listed as areas of practical work and academic study — not as expert-level proficiency claims.
+          From project work and coursework.
         </p>
       </Reveal>
     </Section>

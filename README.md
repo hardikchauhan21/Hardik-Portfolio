@@ -18,14 +18,14 @@ src/
 ├── hooks/                 # useReveal (scroll animations), useScrolled (navbar)
 ├── components/
 │   ├── Navbar.tsx
-│   ├── Hero.tsx           # headline + neural visual + animated stats
-│   ├── NeuralVisual.tsx   # decorative SVG neural network
+│   ├── Hero.tsx           # headline, portrait and buttons
+│   ├── NeuralNetwork3D.tsx # moving background in the hero
 │   ├── About.tsx
 │   ├── FocusAreas.tsx
 │   ├── Skills.tsx
 │   ├── Experience.tsx     # vertical timeline
 │   ├── Projects.tsx       # editorial cards + case-study modal
-│   ├── ProjectVisual.tsx  # abstract SVG project diagrams
+│   ├── ProjectVisual.tsx  # small SVG charts of the main result
 │   ├── Education.tsx
 │   ├── Certifications.tsx
 │   ├── Leadership.tsx
@@ -36,7 +36,7 @@ src/
 │   ├── Section.tsx        # section shell (label/heading/subheading)
 │   └── Reveal.tsx         # scroll-reveal wrapper
 └── App.tsx
-public/assets/             # portrait.png + Hardik_Chauhan_Resume.pdf
+public/assets/             # portrait.jpg + Hardik_Chauhan_Resume.pdf
 ```
 
 ## Maintaining the portfolio
@@ -45,10 +45,10 @@ Everything is data-driven — edit **`src/data/portfolio.ts`** to update:
 
 - Personal info, social links, target roles
 - Experience entries (add/remove internships)
-- Projects — **add a new project object to the `projects` array and it renders
-  automatically**, including the case-study modal. No UI changes needed.
+- Projects: add an object to `projects`. `featured: true` gives a large card,
+  `false` a small research card. Pick a chart in `ProjectVisual.tsx` with `visual`.
+- Smaller projects: add a title, a sentence and a link to `moreProjects`
 - Skills, certifications, leadership, education
-- Hero quick stats
 
 ## Contact form
 

@@ -5,7 +5,7 @@ import { personal } from '../data/portfolio'
 
 export default function About() {
   return (
-    <Section id="about" label="About Me" heading="Building intelligent systems with purpose.">
+    <Section id="about" label="About Me" heading="I test my own good results.">
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         {/* Portrait + profile card */}
         <Reveal variant="scale">
@@ -41,7 +41,7 @@ export default function About() {
                 </div>
                 <div className="flex justify-between gap-4 border-b border-white/5 pb-2">
                   <dt className="text-zinc-400 font-mono text-xs uppercase">Class of</dt>
-                  <dd className="text-right text-zinc-200 font-medium">2027 · 7th Semester</dd>
+                  <dd className="text-right text-zinc-200 font-medium">2027 · Final year</dd>
                 </div>
                 <div className="flex items-start justify-between gap-4 border-b border-white/5 pb-2">
                   <dt className="flex items-center gap-1.5 text-zinc-400 font-mono text-xs uppercase">

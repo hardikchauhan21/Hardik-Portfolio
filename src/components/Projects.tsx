@@ -3,7 +3,7 @@ import { Github, ArrowUpRight, X } from 'lucide-react'
 import Section from './Section'
 import Reveal from './Reveal'
 import ProjectVisual from './ProjectVisual'
-import { projects, type Project } from '../data/portfolio'
+import { moreProjects, projects, type Project } from '../data/portfolio'
 
 function ArchitectureFlow({ steps }: { steps: string[] }) {
   return (
@@ -14,7 +14,7 @@ function ArchitectureFlow({ steps }: { steps: string[] }) {
             {step}
           </span>
           {i < steps.length - 1 && (
-            <span className="text-zinc-600" aria-hidden="true">↓</span>
+            <span className="text-zinc-600" aria-hidden="true">→</span>
           )}
         </span>
       ))}
@@ -63,7 +63,7 @@ function CaseStudy({ project, onClose }: { project: Project; onClose: () => void
         <div className="space-y-8 px-6 py-6 sm:px-8">
           <div>
             <p className="section-label">Overview</p>
-            <p className="mt-3 text-zinc-300">{project.description} {project.category}.</p>
+            <p className="mt-3 text-zinc-300">{project.description}</p>
           </div>
 
           <div>
@@ -148,16 +148,18 @@ function CaseStudy({ project, onClose }: { project: Project; onClose: () => void
 
 export default function Projects() {
   const [selected, setSelected] = useState<Project | null>(null)
+  const featured = projects.filter((p) => p.featured)
+  const research = projects.filter((p) => !p.featured)
 
   return (
     <Section
       id="projects"
       label="Portfolio"
       heading="Selected Work"
-      subheading="Building intelligent systems at the intersection of data, vision, and software."
+      subheading="Healthcare AI that shows its evidence. Each project comes with tests, results and known limits."
     >
       <div className="space-y-10">
-        {projects.map((project, i) => (
+        {featured.map((project, i) => (
           <Reveal key={project.id} delay={i * 120} variant="scale">
             <article className="group relative overflow-hidden rounded-3xl border border-white/10 bg-ink-850/80 backdrop-blur-xl transition-all duration-500 hover:border-accent/40 hover:bg-ink-800/90 hover:shadow-[0_15px_40px_rgba(56,189,248,0.15)] hover:-translate-y-1.5">
               {/* Card top ambient gradient glow on hover */}
@@ -166,16 +168,16 @@ export default function Projects() {
               <div className="relative grid lg:grid-cols-[0.95fr_1.05fr]">
                 {/* visual side */}
                 <div className="relative flex flex-col justify-between border-b border-white/10 bg-ink-950/90 p-6 sm:p-7 lg:border-b-0 lg:border-r">
-                  <div>
+                  <div className="flex flex-1 flex-col">
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <span className="font-mono text-[11px] tracking-wider text-accent font-semibold uppercase">
-                        {project.id === 'neuroscan' ? 'Medical AI · End-to-End System' : 'AI Forensics · Binary Neural Net'}
+                        {project.category}
                       </span>
                       <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-0.5 font-mono text-[11px] font-bold text-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.2)]">
-                        {project.keyResults[0]?.value} {project.keyResults[0]?.label}
+                        {project.badge}
                       </span>
                     </div>
-                    <div className="min-h-[220px] transition-transform duration-500 group-hover:scale-[1.02]">
+                    <div className="flex flex-1 items-center transition-transform duration-500 group-hover:scale-[1.02]">
                       <ProjectVisual variant={project.visual} />
                     </div>
                   </div>
@@ -231,9 +233,9 @@ export default function Projects() {
                       </p>
                       <ul className="grid gap-2 sm:grid-cols-2 text-xs sm:text-sm text-zinc-300">
                         {project.features.slice(0, 4).map((f) => (
-                          <li key={f} className="flex items-center gap-2">
-                            <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0 shadow-[0_0_8px_rgba(56,189,248,0.6)]" aria-hidden="true" />
-                            <span className="truncate">{f}</span>
+                          <li key={f} className="flex items-start gap-2">
+                            <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-accent shrink-0 shadow-[0_0_8px_rgba(56,189,248,0.6)]" aria-hidden="true" />
+                            <span>{f}</span>
                           </li>
                         ))}
                       </ul>
@@ -252,12 +254,12 @@ export default function Projects() {
                   <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
                     {project.disclaimer && (
                       <p className="text-xs text-amber-300/90 font-medium">
-                        ⚠ {project.disclaimer}
+                        {project.disclaimer}
                       </p>
                     )}
                     {project.scopeNote && (
                       <p className="text-xs text-zinc-400 font-mono">
-                        ℹ {project.scopeNote}
+                        {project.scopeNote}
                       </p>
                     )}
                     <div className="flex items-center gap-3 ml-auto">
@@ -275,7 +277,7 @@ export default function Projects() {
                         onClick={() => setSelected(project)}
                         className="btn-gradient inline-flex items-center gap-2 text-xs py-2.5 px-4"
                       >
-                        Case Study &amp; Architecture
+                        Case Study
                         <ArrowUpRight size={15} aria-hidden="true" />
                       </button>
                     </div>
@@ -287,15 +289,66 @@ export default function Projects() {
         ))}
       </div>
 
-      {/* scalable placeholder for future projects */}
-      <Reveal delay={150}>
-        <div className="mt-10 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/10 py-10 text-center">
-          <p className="font-mono text-sm text-zinc-500">+ more projects coming soon</p>
-          <p className="text-xs text-zinc-600">
-            New projects are added as data entries — no UI changes needed.
-          </p>
-        </div>
-      </Reveal>
+      {/* research: smaller cards, same case study */}
+      <h3 className="mt-20 text-2xl font-bold text-white">Research</h3>
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        {research.map((project, i) => (
+          <Reveal key={project.id} delay={i * 80} variant="scale" className="h-full">
+            <article className="flex h-full flex-col rounded-3xl border border-white/10 bg-ink-850/80 p-6 backdrop-blur-xl transition-colors duration-300 hover:border-accent/40">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">{project.category}</p>
+              <h4 className="mt-2 text-xl font-bold text-white">{project.title}</h4>
+              <div className="mt-4 rounded-2xl border border-white/10 bg-ink-950/90 p-3">
+                <ProjectVisual variant={project.visual} />
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-300">{project.description}</p>
+              <div className="mt-auto flex items-center gap-3 pt-6">
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${project.title} on GitHub`}
+                  className="btn-secondary-glow inline-flex items-center gap-2 text-xs py-2.5 px-4"
+                >
+                  <Github size={15} aria-hidden="true" />
+                  GitHub
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSelected(project)}
+                  aria-label={`${project.title} case study`}
+                  className="btn-secondary-glow inline-flex items-center gap-2 text-xs py-2.5 px-4"
+                >
+                  Case Study
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+
+      <h3 className="mt-20 text-2xl font-bold text-white">More projects</h3>
+      <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
+        {moreProjects.map((project) => (
+          <li key={project.title} className="border-t border-white/10">
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex items-start justify-between gap-4 py-5"
+            >
+              <span>
+                <span className="block font-bold text-white transition-colors group-hover:text-accent">{project.title}</span>
+                <span className="mt-1 block text-sm text-zinc-400">{project.description}</span>
+              </span>
+              <ArrowUpRight size={18} className="mt-1 shrink-0 text-zinc-500 transition-colors group-hover:text-accent" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-10 text-sm text-zinc-500">
+        I built most of these with help from Claude, an AI assistant.
+      </p>
 
       {selected && <CaseStudy project={selected} onClose={() => setSelected(null)} />}
     </Section>

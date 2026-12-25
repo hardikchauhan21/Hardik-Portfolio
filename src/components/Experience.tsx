@@ -56,23 +56,23 @@ export default function Experience() {
 
                 <p className="mt-4 max-w-3xl leading-relaxed text-zinc-300 text-sm">{exp.description}</p>
 
-                {/* Impact / Metric Callout Box for IBM */}
-                {exp.id === 'ibm' && (
-                  <div className="mt-5 rounded-xl border border-accent/20 bg-accent/5 p-4 flex flex-wrap items-center justify-between gap-4">
-                    <div>
+                {/* Main result of the internship project */}
+                {exp.impact && (
+                  <div className="mt-5 grid gap-5 rounded-xl border border-accent/20 bg-accent/5 p-5 lg:grid-cols-[1fr_auto] lg:items-center">
+                    <div className="max-w-md">
                       <p className="font-mono text-[11px] tracking-wider text-accent uppercase font-semibold">
-                        Key Project Impact — NeuroScan AI
+                        {exp.impact.title}
                       </p>
-                      <p className="text-xs text-zinc-300 mt-0.5">
-                        Deep Learning Medical Tumor Detection System (Brain MRI &amp; Breast Ultrasound)
-                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-zinc-300">{exp.impact.note}</p>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <span className="font-mono text-2xl font-extrabold text-accent">98%</span>
-                        <span className="block text-[10px] font-mono text-zinc-400 uppercase">Test Accuracy</span>
-                      </div>
-                    </div>
+                    <dl className="flex flex-wrap gap-x-8 gap-y-3">
+                      {exp.impact.stats.map((stat) => (
+                        <div key={stat.label} className="flex flex-col-reverse">
+                          <dt className="text-xs text-zinc-400">{stat.label}</dt>
+                          <dd className="font-mono text-2xl font-extrabold text-accent">{stat.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 )}
 

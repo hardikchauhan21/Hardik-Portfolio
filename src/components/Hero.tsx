@@ -24,7 +24,7 @@ export default function Hero() {
           {/* 2. Left Column: Personal Headlines, Intro & CTAs */}
           <div className="flex flex-col items-start">
             {/* Category / Status Pill */}
-            <div className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-accent/40 bg-ink-900/80 px-4 py-2 text-xs font-mono font-bold tracking-[0.2em] text-accent uppercase backdrop-blur-xl shadow-[0_0_20px_rgba(56,189,248,0.2)]">
+            <div className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-accent/40 bg-ink-900/80 px-4 py-2 text-xs font-mono font-bold tracking-[0.08em] sm:tracking-[0.2em] text-accent uppercase backdrop-blur-xl shadow-[0_0_20px_rgba(56,189,248,0.2)]">
               <Sparkles size={14} className="text-cyan-300 animate-pulse" />
               AI/ML ENGINEER &amp; SOFTWARE DEVELOPER
             </div>
@@ -52,8 +52,7 @@ export default function Hero() {
               className="animate-fade-up mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-zinc-300 font-normal"
               style={{ animationDelay: '300ms' }}
             >
-              Computer Science student specializing in AI/ML at UPES Dehradun. Building intelligent,
-              practical machine learning systems, deep learning architectures, computer vision applications, and software engineering solutions.
+              {personal.intro}
             </p>
 
             {/* Availability Pill */}
@@ -120,8 +119,8 @@ export default function Hero() {
                   <Brain size={18} />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-white leading-tight">AI/ML Specialist</p>
-                  <p className="text-[10px] font-mono text-cyan-300">Deep Learning &amp; Vision</p>
+                  <p className="text-[11px] font-bold text-white leading-tight">Healthcare AI</p>
+                  <p className="text-[10px] font-mono text-cyan-300">Vision, LLM agents, RAG</p>
                 </div>
               </div>
 
