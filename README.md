@@ -1,5 +1,7 @@
 # Portfolio
 
+[![A floating island made of blocks in four worlds](public/assets/preview.jpg)](https://hardik-portfolio-cyan.vercel.app)
+
 The source of [hardik-portfolio-cyan.vercel.app](https://hardik-portfolio-cyan.vercel.app). React, TypeScript, Tailwind CSS, three.js and Vite.
 
 ```bash
