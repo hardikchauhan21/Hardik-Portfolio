@@ -1,65 +1,20 @@
-# Hardik Chauhan — AI/ML Engineer Portfolio
+# Portfolio
 
-Production-quality personal portfolio built with **React 18 + TypeScript + Tailwind CSS + Lucide icons**.
-
-## Quick start
+The source of [hardik-portfolio-cyan.vercel.app](https://hardik-portfolio-cyan.vercel.app). React, TypeScript, Tailwind CSS and Vite.
 
 ```bash
 npm install
 npm run dev      # local development
-npm run build    # production build (outputs to dist/)
+npm run build    # type check and production build in dist/
 ```
 
-## Project structure
+| To change | Edit |
+| --- | --- |
+| Text, projects, jobs, skills and links | `src/data/portfolio.ts` |
+| Charts of the results | `src/components/Chart.tsx` |
+| Project layout | `src/components/Projects.tsx` |
+| Page order and the other sections | `src/App.tsx` |
+| Colors and font | `tailwind.config.js` |
+| Resume, portrait and screenshots | `public/assets/` |
 
-```
-src/
-├── data/portfolio.ts      # ← ALL content lives here (single source of truth)
-├── hooks/                 # useReveal (scroll animations), useScrolled (navbar)
-├── components/
-│   ├── Navbar.tsx
-│   ├── Hero.tsx           # headline, portrait and buttons
-│   ├── NeuralNetwork3D.tsx # moving background in the hero
-│   ├── About.tsx
-│   ├── FocusAreas.tsx
-│   ├── Skills.tsx
-│   ├── Experience.tsx     # vertical timeline
-│   ├── Projects.tsx       # editorial cards + case-study modal
-│   ├── ProjectVisual.tsx  # small SVG charts of the main result
-│   ├── Education.tsx
-│   ├── Certifications.tsx
-│   ├── Leadership.tsx
-│   ├── CodingStats.tsx
-│   ├── OpenToWork.tsx
-│   ├── Contact.tsx        # validated form (mailto fallback)
-│   ├── Footer.tsx
-│   ├── Section.tsx        # section shell (label/heading/subheading)
-│   └── Reveal.tsx         # scroll-reveal wrapper
-└── App.tsx
-public/assets/             # portrait.jpg + Hardik_Chauhan_Resume.pdf
-```
-
-## Maintaining the portfolio
-
-Everything is data-driven — edit **`src/data/portfolio.ts`** to update:
-
-- Personal info, social links, target roles
-- Experience entries (add/remove internships)
-- Projects: add an object to `projects`. `featured: true` gives a large card,
-  `false` a small research card. Pick a chart in `ProjectVisual.tsx` with `visual`.
-- Smaller projects: add a title, a sentence and a link to `moreProjects`
-- Skills, certifications, leadership, education
-
-## Contact form
-
-The form has full client-side validation. No backend is configured, so it falls
-back to opening the visitor's mail client. To use a real provider (Formspree,
-EmailJS, custom API), POST the form data in `Contact.tsx` where marked
-`Integration point`.
-
-## Accessibility & performance
-
-- Semantic HTML, ARIA labels, keyboard-navigable modal (Esc to close)
-- Focus-visible rings, skip-to-content link, logical heading hierarchy
-- `prefers-reduced-motion` respected for all animations
-- Fully responsive (mobile → large desktop), no horizontal scrolling
+In a project's `result`, text between `**` gets the yellow highlight. Vercel publishes every push to `main`.
