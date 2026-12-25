@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Github, ArrowUpRight, X } from 'lucide-react'
 import Section from './Section'
 import Reveal from './Reveal'
@@ -33,7 +34,8 @@ function CaseStudy({ project, onClose }: { project: Project; onClose: () => void
     }
   }, [onClose])
 
-  return (
+  // Rendered in <body> so that the navigation bar cannot cover it.
+  return createPortal(
     <div
       className="fixed inset-0 z-[60] flex items-end justify-center bg-ink-950/85 backdrop-blur-md p-0 sm:p-6 sm:items-center animate-fade-up"
       role="dialog"
@@ -142,7 +144,8 @@ function CaseStudy({ project, onClose }: { project: Project; onClose: () => void
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
